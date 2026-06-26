@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architectural Fitness Functions — Manual de configuración</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --border:    #2a2d3a;
+      --accent:    #7c6af7;
+      --accent2:   #4fd1c5;
+      --text:      #e2e8f0;
+      --muted:     #8892a4;
+      --green:     #68d391;
+      --yellow:    #f6e05e;
+      --red:       #fc8181;
+      --code-bg:   #141720;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    nav {
+      width: 260px;
+      min-width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    nav .logo {
+      padding: 0 24px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    nav .logo span {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    nav .logo p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    nav ul {
+      list-style: none;
+      padding: 0 12px;
+    }
+
+    nav ul li a {
+      display: block;
+      padding: 7px 12px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav ul li a:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    nav ul li.section-title {
+      padding: 16px 12px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      padding: 48px 64px;
+      max-width: 900px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: rgba(124,106,247,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(124,106,247,0.3);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #e2e8f0 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 640px;
+    }
+
+    /* ── Callout boxes ── */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: rgba(124,106,247,0.07);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 24px 0;
+    }
+
+    .callout.green  { border-color: var(--green);  background: rgba(104,211,145,0.07); }
+    .callout.yellow { border-color: var(--yellow); background: rgba(246,224,94,0.07); }
+
+    .callout strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .callout.green  strong { color: var(--green); }
+    .callout.yellow strong { color: var(--yellow); }
+
+    /* ── Sections ── */
+    section {
+      margin-bottom: 56px;
+    }
+
+    section h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent2);
+      margin: 28px 0 12px;
+    }
+
+    p {
+      color: #c0c8d8;
+      margin-bottom: 14px;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 16px;
+      color: #c0c8d8;
+    }
+
+    li { margin-bottom: 6px; }
+
+    /* ── Steps ── */
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .step-number {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── OS tabs ── */
+    .os-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .os-tab {
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .os-tab.active {
+      color: var(--accent);
+      background: var(--code-bg);
+      border-color: var(--border);
+      border-bottom-color: var(--code-bg);
+    }
+
+    .os-panel { display: none; }
+    .os-panel.active { display: block; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .code-block.tabbed {
+      border-radius: 0 8px 8px 8px;
+      border-top: none;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .code-header .lang {
+      font-weight: 600;
+      color: var(--accent2);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    pre {
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cdd9e5;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      background: rgba(124,106,247,0.12);
+      color: var(--accent2);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* syntax highlights */
+    .kw  { color: #c792ea; }
+    .str { color: #c3e88d; }
+    .cmt { color: #546e7a; font-style: italic; }
+    .num { color: #f78c6c; }
+    .fn  { color: #82aaff; }
+    .var { color: #eeffff; }
+
+    /* ── Tables ── */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--code-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      color: #c0c8d8;
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    td code { font-size: 12px; }
+
+    /* ── File tree ── */
+    .file-tree {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    .file-tree .dir  { color: var(--accent2); }
+    .file-tree .file { color: #cdd9e5; }
+    .file-tree .note { color: var(--muted); font-style: italic; }
+
+    /* ── Step prompt (inline AI hint) ── */
+    .step-prompt {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: rgba(79,209,197,0.06);
+      border: 1px solid rgba(79,209,197,0.25);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0 4px;
+      font-size: 13px;
+    }
+
+    .step-prompt-icon {
+      font-size: 15px;
+      line-height: 1.6;
+      min-width: 20px;
+    }
+
+    .step-prompt-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 4px;
+    }
+
+    .step-prompt-text {
+      color: #c0c8d8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* ── Prompt block ── */
+    .prompt-block {
+      background: rgba(124,106,247,0.06);
+      border: 1px solid rgba(124,106,247,0.25);
+      border-radius: 10px;
+      padding: 24px 28px;
+    }
+
+    .prompt-block h4 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .prompt-block pre {
+      padding: 0;
+      color: #c0c8d8;
+      font-size: 13px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    /* ── Run commands ── */
+    .run-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .run-card {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .run-card .cmd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+
+    .run-card .desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <nav>
+    <div class="logo">
+      <span>AFF</span>
+      <p>Manual de configuración</p>
+    </div>
+    <ul>
+      <li class="section-title">Introducción</li>
+      <li><a href="#que-son">¿Qué son las AFF?</a></li>
+      <li><a href="#prerrequisitos">Prerrequisitos</a></li>
+      <li><a href="#convenciones">Convenciones</a></li>
+      <li class="section-title">Configuración</li>
+      <li><a href="#paso-1">1 · Directorio</a></li>
+      <li><a href="#paso-2">2 · npm init</a></li>
+      <li><a href="#paso-3">3 · Dependencias</a></li>
+      <li><a href="#paso-4">4 · package.json</a></li>
+      <li><a href="#paso-5">5 · vitest.config</a></li>
+      <li><a href="#paso-6">6 · Carpetas</a></li>
+      <li><a href="#paso-7">7 · Stubs</a></li>
+      <li class="section-title">Tests</li>
+      <li><a href="#paso-8">8 · Stubs</a></li>
+      <li><a href="#paso-9">9 · Fitness Functions</a></li>
+      <li><a href="#paso-10">10 · Watcher y ejecución</a></li>
+      <li><a href="#paso-11">11 · Prompts</a></li>
+      <li class="section-title">Referencia</li>
+      <li><a href="#estructura">Estructura final</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── Content ── -->
+  <main>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="badge">Manual técnico</div>
+      <h1>Architectural Fitness Functions</h1>
+      <p>Guía paso a paso para configurar una suite de AFF desde un directorio con un documento de arquitectura. Genérico — aplica a cualquier proyecto y cualquier documento.</p>
+    </div>
+
+    <!-- ── Qué son ── -->
+    <section id="que-son">
+      <h2>¿Qué son las Architectural Fitness Functions?</h2>
+
+      <p>Tests automatizados que convierten las decisiones de arquitectura en reglas ejecutables. Cada vez que el código cambia, las AFF verifican que esas reglas siguen en pie — sin intervención manual.</p>
+
+      <div class="callout green">
+        <strong>Qué garantizan</strong>
+        <ul>
+          <li>Las decisiones de diseño no se erosionan con el tiempo</li>
+          <li>Cualquier desviación arquitectural falla antes de llegar a producción</li>
+          <li>Sirven como suite de regresión permanente: se escriben una vez y se quedan vivas en el proyecto</li>
+        </ul>
+      </div>
+
+      <div class="callout">
+        <strong>En TDD</strong>
+        Los tests unitarios cuidan el "qué". Las AFF cuidan el "cómo". Se escriben antes de implementar — cuando el código llega, ya tiene un árbitro esperándolo.
+      </div>
+
+      <div class="callout">
+        <strong>En proyectos greenfield</strong>
+        Con un documento de arquitectura como punto de partida, cada invariante se convierte en un test antes de que exista una sola línea de negocio. La base no puede desviarse de sus propias reglas sin que alguien lo note.
+      </div>
+    </section>
+
+    <!-- ── Prerrequisitos ── -->
+    <section id="prerrequisitos">
+      <h2>Prerrequisitos</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Herramienta</th>
+              <th>Versión mínima</th>
+              <th>Verificar con</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Node.js</td><td>18</td><td><code>node --version</code></td></tr>
+            <tr><td>npm</td><td>9</td><td><code>npm --version</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Instalación en Ubuntu / Debian</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+        <pre><code><span class="cmt"># Node.js via nvm (recomendado)</span>
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+source ~/.bashrc
+nvm install 20
+nvm use 20
+
+<span class="cmt"># Verificar</span>
+node --version
+npm --version</code></pre>
+      </div>
+
+      <h3>Instalación en Windows</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="lang">powershell</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+        <pre><code><span class="cmt"># Opción A: nvm-windows</span>
+<span class="cmt"># Descargar instalador desde: https://github.com/coreybutler/nvm-windows/releases</span>
+<span class="cmt"># Luego en PowerShell (como administrador):</span>
+nvm install 20
+nvm use 20
+
+<span class="cmt"># Opción B: instalador directo</span>
+<span class="cmt"># Descargar desde: https://nodejs.org/en/download</span>
+<span class="cmt"># Ejecutar el .msi y seguir el asistente</span>
+
+<span class="cmt"># Verificar</span>
+node --version
+npm --version</code></pre>
+      </div>
+
+      <div class="callout yellow">
+        <strong>Nota Windows</strong>
+        Los comandos <code>cat &gt; archivo &lt;&lt; 'EOF'</code> no funcionan en PowerShell. En cada paso donde aparecen se indica la alternativa. Para evitar problemas, instala también <code>cross-env</code> (se explica en el Paso 4).
+      </div>
+    </section>
+
+    <!-- ── Convenciones ── -->
+    <section id="convenciones">
+      <h2>Convenciones</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Término</th><th>Significado</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>&lt;DIRECTORIO&gt;</code></td>
+              <td>Ruta absoluta de tu proyecto. Ej: <code>/home/usuario/mi-proyecto</code> o <code>C:\proyectos\mi-proyecto</code></td>
+            </tr>
+            <tr>
+              <td><code>&lt;DOC_FILE&gt;</code></td>
+              <td>Nombre del archivo que contiene las decisiones de arquitectura del proyecto</td>
+            </tr>
+            <tr>
+              <td><code>&lt;NOMBRE_DOC&gt;</code></td>
+              <td>Nombre corto del documento, usado para nombrar archivos. Ej: <code>motor-flujos</code></td>
+            </tr>
+            <tr>
+              <td><strong>AFF</strong></td>
+              <td>Architectural Fitness Function — test automatizado que verifica que una regla de arquitectura sigue cumpliéndose</td>
+            </tr>
+            <tr>
+              <td><strong>Stub</strong></td>
+              <td>Implementación falsa de un módulo que simula su comportamiento sin lógica real. Permite correr los tests sin tener el código implementado</td>
+            </tr>
+            <tr>
+              <td><strong>Vitest</strong></td>
+              <td>Framework de testing para proyectos TypeScript/JavaScript. Nativo para ESModules, más rápido que Jest</td>
+            </tr>
+            <tr>
+              <td><strong>Modo <code>architecture</code></strong></td>
+              <td>Los tests usan stubs. No requieren implementación real. Sirve para verificar contratos antes de implementar</td>
+            </tr>
+            <tr>
+              <td><strong>Modo <code>implementation</code></strong></td>
+              <td>Los tests importan los módulos reales desde <code>app/</code>. Sirve para verificar que la implementación cumple los contratos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── Pasos ── -->
+    <section>
+      <h2>Configuración paso a paso</h2>
+
+      <!-- Paso 1 -->
+      <div class="step" id="paso-1">
+        <div class="step-header">
+          <div class="step-number">1</div>
+          <div>
+            <div class="step-title">Posicionarse en el directorio</div>
+            <div class="step-desc">Entra al directorio del proyecto</div>
+          </div>
+        </div>
+        <div class="os-tabs">
+          <div class="os-tab active" onclick="switchTab(this, 'p1-ubuntu')">Ubuntu</div>
+          <div class="os-tab" onclick="switchTab(this, 'p1-windows')">Windows</div>
+        </div>
+        <div id="p1-ubuntu" class="os-panel active">
+          <div class="code-block tabbed">
+            <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+            <pre><code>cd &lt;DIRECTORIO&gt;</code></pre>
+          </div>
+        </div>
+        <div id="p1-windows" class="os-panel">
+          <div class="code-block tabbed">
+            <div class="code-header"><span class="lang">powershell</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+            <pre><code>cd &lt;DIRECTORIO&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 2 -->
+      <div class="step" id="paso-2">
+        <div class="step-header">
+          <div class="step-number">2</div>
+          <div>
+            <div class="step-title">Inicializar el proyecto</div>
+            <div class="step-desc">Crea <code>package.json</code> con valores por defecto</div>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>npm init -y</code></pre>
+        </div>
+      </div>
+
+      <!-- Paso 3 -->
+      <div class="step" id="paso-3">
+        <div class="step-header">
+          <div class="step-number">3</div>
+          <div>
+            <div class="step-title">Instalar dependencias</div>
+            <div class="step-desc">Instala Vitest, TypeScript y tipos de Node.js</div>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>npm install -D vitest typescript @types/node</code></pre>
+        </div>
+      </div>
+
+      <!-- Paso 4 -->
+      <div class="step" id="paso-4">
+        <div class="step-header">
+          <div class="step-number">4</div>
+          <div>
+            <div class="step-title">Configurar package.json</div>
+            <div class="step-desc">Habilita ESModules y define los cuatro modos de ejecución</div>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="lang">json</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>{
+  <span class="str">"type"</span>: <span class="str">"module"</span>,
+  <span class="str">"scripts"</span>: {
+    <span class="str">"aff"</span>:            <span class="str">"vitest run --reporter=verbose"</span>,
+    <span class="str">"aff:watch"</span>:      <span class="str">"vitest --reporter=verbose"</span>,
+    <span class="str">"aff:impl"</span>:       <span class="str">"TEST_MODE=implementation vitest run --reporter=verbose"</span>,
+    <span class="str">"aff:watch:impl"</span>: <span class="str">"TEST_MODE=implementation vitest --reporter=verbose"</span>
+  }
+}</code></pre>
+        </div>
+        <div class="callout yellow">
+          <strong>Windows</strong>
+          Instala <code>cross-env</code> y reemplaza los scripts:
+          <div class="code-block" style="margin-top:10px">
+            <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+            <pre><code>npm install -D cross-env</code></pre>
+          </div>
+          Luego usa: <code>"aff:impl": "cross-env TEST_MODE=implementation vitest run --reporter=verbose"</code>
+        </div>
+      </div>
+
+      <!-- Paso 5 -->
+      <div class="step" id="paso-5">
+        <div class="step-header">
+          <div class="step-number">5</div>
+          <div>
+            <div class="step-title">Crear vitest.config.ts</div>
+            <div class="step-desc">Configura Vitest para reejecutar al cambiar <code>app/</code> o los stubs</div>
+          </div>
+        </div>
+        <div class="os-tabs">
+          <div class="os-tab active" onclick="switchTab(this, 'p5-ubuntu')">Ubuntu</div>
+          <div class="os-tab" onclick="switchTab(this, 'p5-windows')">Windows</div>
+        </div>
+        <div id="p5-ubuntu" class="os-panel active">
+          <div class="code-block tabbed">
+            <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+            <pre><code>cat > vitest.config.ts << 'EOF'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    globals: true,
+    environment: 'node',
+    forceRerunTriggers: [
+      '**/app/**/*.ts',
+      '**/tests/stubs/**/*.ts'
+    ],
+    env: {
+      TEST_MODE: process.env.TEST_MODE ?? 'architecture'
+    }
+  }
+})
+EOF</code></pre>
+          </div>
+        </div>
+        <div id="p5-windows" class="os-panel">
+          <div class="code-block tabbed">
+            <div class="code-header"><span class="lang">powershell</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+            <pre><code><span class="cmt"># Crea el archivo vitest.config.ts manualmente con este contenido:</span>
+$content = @'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    globals: true,
+    environment: 'node',
+    forceRerunTriggers: [
+      '**/app/**/*.ts',
+      '**/tests/stubs/**/*.ts'
+    ],
+    env: {
+      TEST_MODE: process.env.TEST_MODE ?? 'architecture'
+    }
+  }
+})
+'@
+Set-Content -Path vitest.config.ts -Value $content</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 6 -->
+      <div class="step" id="paso-6">
+        <div class="step-header">
+          <div class="step-number">6</div>
+          <div>
+            <div class="step-title">Crear estructura de carpetas</div>
+            <div class="step-desc">Crea los módulos base. Adapta los nombres según tu Doc</div>
+          </div>
+        </div>
+        <div class="os-tabs">
+          <div class="os-tab active" onclick="switchTab(this, 'p6-ubuntu')">Ubuntu</div>
+          <div class="os-tab" onclick="switchTab(this, 'p6-windows')">Windows</div>
+        </div>
+        <div id="p6-ubuntu" class="os-panel active">
+          <div class="code-block tabbed">
+            <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+            <pre><code>mkdir -p tests/fitness-functions
+mkdir -p tests/stubs
+mkdir -p app/modules
+mkdir -p app/infrastructure
+mkdir -p app/shared</code></pre>
+          </div>
+        </div>
+        <div id="p6-windows" class="os-panel">
+          <div class="code-block tabbed">
+            <div class="code-header"><span class="lang">powershell</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+            <pre><code>New-Item -ItemType Directory -Force -Path tests/fitness-functions
+New-Item -ItemType Directory -Force -Path tests/stubs
+New-Item -ItemType Directory -Force -Path app/modules
+New-Item -ItemType Directory -Force -Path app/infrastructure
+New-Item -ItemType Directory -Force -Path app/shared</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 7 -->
+      <div class="step" id="paso-7">
+        <div class="step-header">
+          <div class="step-number">7</div>
+          <div>
+            <div class="step-title">Leer el Doc y generar los stubs</div>
+            <div class="step-desc">Lee el Doc para identificar contratos e invariantes antes de escribir stubs</div>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="lang">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>cat &lt;DIRECTORIO&gt;/&lt;DOC_FILE&gt;</code></pre>
+        </div>
+        <p>Crea <code>tests/stubs/_stubs.ts</code> con las interfaces y comportamientos que describe el Doc:</p>
+        <div class="code-block">
+          <div class="code-header"><span class="lang">typescript</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code><span class="cmt">// tests/stubs/_stubs.ts</span>
+<span class="cmt">// ─── Contratos extraídos del Doc de arquitectura ──────────────────────</span>
+<span class="cmt">// Cada interfaz mapea a una sección normativa del documento.</span>
+<span class="cmt">// Reemplaza estas interfaces con las que defina TU Doc.</span>
+
+<span class="kw">export interface</span> <span class="var">Journey</span> {
+  journeyId: <span class="kw">string</span>
+  <span class="cmt">// agrega los campos que tu Doc defina</span>
+}
+
+<span class="kw">export interface</span> <span class="var">StepResult</span> {
+  success: <span class="kw">boolean</span>
+  <span class="cmt">// agrega los campos de resultado que tu Doc defina</span>
+}
+
+<span class="cmt">// ─── Stubs de comportamiento ───────────────────────────────────────────</span>
+<span class="cmt">// Un stub por cada módulo que tu Doc defina como componente principal.</span>
+
+<span class="kw">export const</span> <span class="var">StubEngine</span> = {
+  processStep: <span class="kw">async</span> (stepKey: <span class="kw">string</span>, journey: <span class="var">Journey</span>): <span class="var">Promise</span>&lt;<span class="var">StepResult</span>&gt; =&gt; {
+    <span class="kw">return</span> { success: <span class="kw">true</span> }
+  }
+}
+
+<span class="cmt">// Ejemplo: módulo fire-and-forget → devuelve void, no Promise&lt;void&gt;</span>
+<span class="cmt">// export const StubNotifier = {</span>
+<span class="cmt">//   notify: (journeyId: string): void =&gt; { }</span>
+<span class="cmt">// }</span></code></pre>
+        </div>
+        <div class="callout">
+          <strong>Regla</strong>
+          Los stubs deben tener la misma firma que los módulos reales tendrán en <code>app/</code>. Si la firma cambia en la implementación, el test fallará — eso es correcto.
+        </div>
+      </div>
+
+      <!-- Paso 9 -->
+      <div class="step" id="paso-9">
+        <div class="step-header">
+          <div class="step-number">9</div>
+          <div>
+            <div class="step-title">Crear el archivo de fitness functions</div>
+            <div class="step-desc">Un test por cada invariante o regla normativa del Doc</div>
+          </div>
+        </div>
+        <p>Crea <code>tests/fitness-functions/aff-&lt;NOMBRE_DOC&gt;.test.ts</code>:</p>
+        <div class="code-block">
+          <div class="code-header"><span class="lang">typescript</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code><span class="cmt">/**
+ * Fitness Functions — &lt;NOMBRE_DOC&gt;
+ *
+ * Modo architecture (default): usa stubs de tests/stubs/_stubs.ts
+ * Modo implementation:          importa módulos reales desde app/
+ *
+ * Ejecutar:
+ *   npm run aff       ← modo architecture
+ *   npm run aff:impl  ← modo implementation
+ */</span>
+
+<span class="kw">import</span> { describe, it, expect } <span class="kw">from</span> <span class="str">'vitest'</span>
+
+<span class="kw">const</span> MODE = process.env.TEST_MODE ?? <span class="str">'architecture'</span>
+
+<span class="cmt">// ─── Importación condicional por modo ─────────────────────────────────</span>
+<span class="kw">const</span> { StubEngine } = MODE === <span class="str">'implementation'</span>
+  ? <span class="kw">await</span> <span class="fn">import</span>(<span class="str">'../../app/modules/engine/index.js'</span>)
+  : <span class="kw">await</span> <span class="fn">import</span>(<span class="str">'../stubs/_stubs.js'</span>)
+
+<span class="cmt">// ─── AFF-01 ───────────────────────────────────────────────────────────</span>
+<span class="cmt">// Doc Sección: &lt;nombre de sección exacta del Doc&gt;</span>
+<span class="cmt">// Texto: "&lt;copia el texto normativo exacto del Doc&gt;"</span>
+<span class="cmt">// Negocio: &lt;qué protege este test en lenguaje de negocio&gt;</span>
+
+<span class="fn">describe</span>(<span class="str">'AFF-01 · &lt;descripción del invariante&gt;'</span>, () =&gt; {
+  <span class="fn">it</span>(<span class="str">'&lt;qué debe ocurrir y por qué importa&gt;'</span>, <span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> journey = { journeyId: <span class="str">'j-001'</span> <span class="cmt">/* campos según tu Doc */</span> }
+
+    <span class="kw">await</span> <span class="fn">expect</span>(
+      StubEngine.<span class="fn">processStep</span>(<span class="str">'nombre_step'</span>, journey)
+    ).rejects.<span class="fn">toMatchObject</span>({
+      code: <span class="str">'E_GUARD_FAILED'</span>  <span class="cmt">// ajusta al código de error de tu Doc</span>
+    })
+  })
+})
+
+<span class="cmt">// ─── AFF-02 ───────────────────────────────────────────────────────────</span>
+<span class="cmt">// Doc Sección: &lt;nombre de sección exacta del Doc&gt;</span>
+<span class="cmt">// Texto: "&lt;copia el texto normativo exacto del Doc&gt;"</span>
+<span class="cmt">// Negocio: &lt;descripción en lenguaje de negocio&gt;</span>
+
+<span class="fn">describe</span>(<span class="str">'AFF-02 · &lt;descripción del invariante&gt;'</span>, () =&gt; {
+  <span class="fn">it</span>(<span class="str">'&lt;qué debe ocurrir&gt;'</span>, <span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> journey = { journeyId: <span class="str">'j-002'</span> <span class="cmt">/* campos válidos según tu Doc */</span> }
+    <span class="kw">const</span> result = <span class="kw">await</span> StubEngine.<span class="fn">processStep</span>(<span class="str">'nombre_step'</span>, journey)
+    <span class="fn">expect</span>(result).<span class="fn">toBeDefined</span>()
+  })
+})
+
+<span class="cmt">// ─── Agrega un bloque AFF por cada invariante del Doc ─────────────────</span></code></pre>
+        </div>
+      </div>
+
+      <!-- Paso 10 -->
+      <div class="step" id="paso-10">
+        <div class="step-header">
+          <div class="step-number">10</div>
+          <div>
+            <div class="step-title">Ejecutar las fitness functions</div>
+            <div class="step-desc">Cuatro comandos según el modo y si se necesita watcher</div>
+          </div>
+        </div>
+
+        <h3>Comandos de ejecución</h3>
+        <div class="run-grid">
+          <div class="run-card">
+            <div class="cmd">npm run aff</div>
+            <div class="desc">Ejecución única en modo architecture — usa stubs, sin dependencias externas. Ideal para CI.</div>
+          </div>
+          <div class="run-card">
+            <div class="cmd">npm run aff:watch</div>
+            <div class="desc">Watcher en modo architecture — re-ejecuta al guardar cambios en <code>app/</code> o stubs.</div>
+          </div>
+          <div class="run-card">
+            <div class="cmd">npm run aff:impl</div>
+            <div class="desc">Ejecución única en modo implementation — importa módulos reales desde <code>app/</code>.</div>
+          </div>
+          <div class="run-card">
+            <div class="cmd">npm run aff:watch:impl</div>
+            <div class="desc">Watcher en modo implementation — re-ejecuta al guardar mientras se implementa.</div>
+          </div>
+        </div>
+
+        <h3>¿Qué es el watcher y por qué usarlo?</h3>
+        <p>El watcher es un proceso que queda corriendo en segundo plano y ejecuta los tests automáticamente cada vez que se guarda un archivo. No hay que correr el comando manualmente después de cada cambio.</p>
+        <div class="callout green">
+          <strong>Por qué es útil implementarlo desde el inicio</strong>
+          <ul>
+            <li><strong>Feedback inmediato:</strong> al guardar un archivo, los tests responden en menos de un segundo. Se sabe de inmediato si el cambio rompió una invariante o si la cumple.</li>
+            <li><strong>Disciplina sin esfuerzo:</strong> el watcher hace que trabajar fuera de los contratos del Doc sea incómodo por defecto. Cada desviación se ve antes de avanzar.</li>
+            <li><strong>Seguro para refactorizar:</strong> al mover, renombrar o reescribir código, el watcher confirma en tiempo real que las reglas de arquitectura siguen en pie.</li>
+            <li><strong>Ideal en pair o con agente:</strong> cuando otro desarrollador o un agente de IA implementa en paralelo, el watcher actúa como árbitro silencioso que valida cada paso sin interrumpir el flujo de trabajo.</li>
+          </ul>
+        </div>
+        <div class="callout yellow">
+          <strong>Cuándo usar watcher vs ejecución única</strong>
+          Usa el watcher (<code>aff:watch</code> o <code>aff:watch:impl</code>) durante el desarrollo activo. Usa la ejecución única (<code>aff</code> o <code>aff:impl</code>) en pipelines de CI/CD donde el proceso debe terminar con un código de salida.
+        </div>
+
+        <h3>Salida esperada en modo <code>architecture</code></h3>
+        <div class="code-block">
+          <div class="code-header"><span class="lang">output</span></div>
+          <pre><code><span class="green">✓</span> AFF-01 · Guard falla → handler no ejecutado
+<span class="green">✓</span> AFF-02 · Guards pasan → resultado correcto
+<span class="green">✓</span> AFF-03 · Motor no cambia al agregar variante
+
+<span class="green">3 passed</span> | 0 failed</code></pre>
+        </div>
+      </div>
+
+      <!-- Paso 11 -->
+      <div class="step" id="paso-11">
+        <div class="step-header">
+          <div class="step-number">11</div>
+          <div>
+            <div class="step-title">Prompts para agente IA</div>
+            <div class="step-desc">Dos prompts que cubren el manual completo sin repetición</div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Cómo usar estos prompts</strong>
+          Con el Prompt 1 el agente ejecuta toda la configuración del manual (pasos 1 al 10) y deja los tests en verde en modo architecture. Con el Prompt 2 implementa los módulos reales hasta que los tests pasen también en modo implementation. Los dos prompts juntos cubren el manual completo.
+        </div>
+
+        <h3>Prompt 1 — Configuración completa y generación de tests (pasos 1 al 10)</h3>
+        <p>Dale este prompt al agente IA con el directorio y el Doc listos. Ejecuta toda la configuración, genera los stubs, genera los tests y los corre.</p>
+        <div class="prompt-block">
+          <h4>Prerequisito: tener Node.js &gt;= 18 y npm &gt;= 9 instalados</h4>
+          <pre>Tienes el Doc de arquitectura en &lt;DIRECTORIO&gt;/&lt;DOC_FILE&gt;.
+Ejecuta en orden:
+1. Posiciónate en &lt;DIRECTORIO&gt;
+2. Ejecuta: npm init -y
+3. Ejecuta: npm install -D vitest typescript @types/node
+4. Configura package.json: agrega "type": "module" y los scripts:
+   "aff":            "vitest run --reporter=verbose"
+   "aff:watch":      "vitest --reporter=verbose"
+   "aff:impl":       "TEST_MODE=implementation vitest run --reporter=verbose"
+   "aff:watch:impl": "TEST_MODE=implementation vitest --reporter=verbose"
+5. Crea vitest.config.ts con globals:true, environment:"node",
+   forceRerunTriggers en **/app/**/*.ts y **/tests/stubs/**/*.ts,
+   y TEST_MODE con valor por defecto "architecture"
+6. Lee el Doc y crea la estructura de carpetas:
+   tests/fitness-functions/, tests/stubs/ y los módulos en app/
+   según los componentes que defina el Doc
+7. Lee el Doc y genera tests/stubs/_stubs.ts con todas las interfaces
+   TypeScript y stubs de comportamiento. Los stubs modelan comportamiento,
+   no solo tipos. Un módulo fire-and-forget devuelve void, no Promise&lt;void&gt;
+8. Lee el Doc y los stubs. Genera tests/fitness-functions/aff-&lt;NOMBRE_DOC&gt;.test.ts
+   con un test por cada invariante del Doc. Cada test debe tener:
+   - ID único (AFF-XX)
+   - Sección exacta del Doc que lo origina
+   - Descripción en lenguaje de negocio
+   - Funcionar en modo architecture (stubs) y modo implementation (app/)
+9. Ejecuta npm run aff y muéstrame la salida completa.
+   Si algún test falla, explícame qué invariante del Doc no se cumple</pre>
+        </div>
+
+        <h3>Prompt 2 — Implementar los módulos reales</h3>
+        <p>Dale este prompt al agente IA una vez que todos los tests pasan en modo <code>architecture</code>. El agente implementa los módulos reales hasta que los tests pasen también en modo <code>implementation</code>.</p>
+        <div class="prompt-block">
+          <h4>Prerequisito: todos los tests del Prompt 1 en verde</h4>
+          <pre>Lee el Doc en &lt;DIRECTORIO&gt;/&lt;DOC_FILE&gt;,
+los stubs en tests/stubs/_stubs.ts
+y los tests en tests/fitness-functions/.
+Implementa los módulos reales en app/ para que los tests
+pasen en modo TEST_MODE=implementation.
+Reglas:
+- No modifiques los tests ni los stubs
+- Cada módulo en app/ debe respetar exactamente las interfaces de _stubs.ts
+- Usa mocks locales para servicios externos, sin dependencias reales
+- Activa el watcher mientras implementas: npm run aff:watch:impl
+- Al finalizar entrega los comandos para probar los flujos manualmente</pre>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Estructura final ── -->
+    <section id="estructura">
+      <h2>Estructura final del directorio</h2>
+      <div class="file-tree">
+        <span class="dir">&lt;DIRECTORIO&gt;/</span><br>
+        ├── <span class="file">&lt;DOC_FILE&gt;</span>  <span class="note">← Doc de arquitectura</span><br>
+        ├── <span class="file">package.json</span>  <span class="note">← type:module + 4 scripts</span><br>
+        ├── <span class="file">vitest.config.ts</span>  <span class="note">← config con forceRerunTriggers</span><br>
+        ├── <span class="dir">tests/</span><br>
+        │   ├── <span class="dir">stubs/</span><br>
+        │   │   └── <span class="file">_stubs.ts</span>  <span class="note">← contratos + stubs del Doc</span><br>
+        │   └── <span class="dir">fitness-functions/</span><br>
+        │   &nbsp;&nbsp;&nbsp;&nbsp;└── <span class="file">aff-&lt;NOMBRE_DOC&gt;.test.ts</span>  <span class="note">← todos los tests AFF</span><br>
+        └── <span class="dir">app/</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="dir">modules/</span>  <span class="note">← módulos de negocio</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="dir">infrastructure/</span>  <span class="note">← adaptadores externos</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;└── <span class="dir">shared/</span>  <span class="note">← utilidades compartidas</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  function switchTab(el, panelId) {
+    const step = el.closest('.step')
+    step.querySelectorAll('.os-tab').forEach(t => t.classList.remove('active'))
+    step.querySelectorAll('.os-panel').forEach(p => p.classList.remove('active'))
+    el.classList.add('active')
+    document.getElementById(panelId).classList.add('active')
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre')
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'Copiado'
+      setTimeout(() => btn.textContent = 'Copiar', 1800)
+    })
+  }
+</script>
+
+</body>
+</html>
