@@ -1,0 +1,75 @@
+name: Manual AFF CI/CD
+
+on:
+  push:
+    branches:
+      - Inicial_CICD
+  pull_request:
+    branches:
+      - Inicial_CICD
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate static manual
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          test -s README.md
+          test -s MANUAL-AFF.html
+
+      - name: Run HTML smoke checks
+        run: |
+          grep -qi '<!doctype html>' MANUAL-AFF.html
+          grep -qi '<html' MANUAL-AFF.html
+          grep -qi '<head>' MANUAL-AFF.html
+          grep -qi '<title>' MANUAL-AFF.html
+          grep -qi '<body>' MANUAL-AFF.html
+          grep -qi '</html>' MANUAL-AFF.html
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Inicial_CICD'
+    needs: validate
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static site
+        run: |
+          mkdir -p dist
+          cp MANUAL-AFF.html dist/index.html
+          cp README.md dist/README.md
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
